@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0a0b0d"/>
+  <g stroke="#24272c" stroke-width="1"><path d="M0 90h1200M0 180h1200M0 270h1200M0 360h1200M0 450h1200M0 540h1200"/><path d="M120 0v630M240 0v630M360 0v630M480 0v630M600 0v630M720 0v630M840 0v630M960 0v630M1080 0v630"/></g>
+  <rect x="64" y="60" width="54" height="54" fill="none" stroke="#737983"/><text x="79" y="94" fill="#f2f0ea" font-family="Arial" font-size="22" font-weight="700">AA</text>
+  <circle cx="1056" cy="92" r="6" fill="#c9ff4d"/><text x="1074" y="98" fill="#9a9ea8" font-family="monospace" font-size="16">ONLINE</text>
+  <text x="64" y="260" fill="#f2f0ea" font-family="Arial" font-size="76" font-weight="700" letter-spacing="-3">Aryan Ahad Ateeq</text>
+  <text x="64" y="338" fill="#c9ff4d" font-family="Georgia" font-size="58" font-style="italic">Software Engineer</text>
+  <text x="64" y="414" fill="#9a9ea8" font-family="monospace" font-size="20">FULL-STACK SYSTEMS / APPLIED ML / EXPLAINABLE AI</text>
+  <path d="M64 484h1072" stroke="#34383f"/>
+  <text x="64" y="534" fill="#737983" font-family="monospace" font-size="16">DHAKA, BANGLADESH · github.com/ironbat106</text>
+  <text x="1080" y="534" fill="#c9ff4d" font-family="monospace" font-size="16">106</text>
+</svg>
