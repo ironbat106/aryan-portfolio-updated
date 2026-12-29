@@ -3,167 +3,240 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { playlist, type MusicTrack } from "@/data/portfolio";
 
-type SynthNodes = {
-  ctx: AudioContext;
-  master: GainNode;
-  oscillators: OscillatorNode[];
-  lfo: OscillatorNode;
+type YTPlayer = {
+  playVideo: () => void;
+  pauseVideo: () => void;
+  loadVideoById: (videoId: string) => void;
+  cueVideoById: (videoId: string) => void;
+  setVolume: (vol: number) => void;
+  mute: () => void;
+  unMute: () => void;
+  destroy: () => void;
 };
+
+type YTNamespace = {
+  Player: new (
+    el: HTMLElement | string,
+    opts: {
+      height?: string | number;
+      width?: string | number;
+      videoId: string;
+      playerVars?: Record<string, string | number>;
+      events?: {
+        onReady?: (e: { target: YTPlayer }) => void;
+        onStateChange?: (e: { data: number }) => void;
+        onError?: () => void;
+      };
+    }
+  ) => YTPlayer;
+  PlayerState: {
+    ENDED: number;
+    PLAYING: number;
+    PAUSED: number;
+    BUFFERING: number;
+  };
+};
+
+declare global {
+  interface Window {
+    YT?: YTNamespace;
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
 
 export default function MusicPlayer() {
   const [trackIndex, setTrackIndex] = useState(4); // Default: Dune Golden Path
   const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = useState(0.45);
+  const [loading, setLoading] = useState(false);
+  const [volume, setVolume] = useState(0.55);
   const [muted, setMuted] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [mode, setMode] = useState<"file" | "ambient">("ambient");
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const synthRef = useRef<SynthNodes | null>(null);
+  const [embedError, setEmbedError] = useState<string | null>(null);
+
+  const playerRef = useRef<YTPlayer | null>(null);
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const pendingPlayRef = useRef(false);
+  const trackIndexRef = useRef(trackIndex);
+  const volumeRef = useRef(volume);
+  const mutedRef = useRef(muted);
+
+  trackIndexRef.current = trackIndex;
+  volumeRef.current = volume;
+  mutedRef.current = muted;
 
   const track: MusicTrack = playlist[trackIndex];
   const effectiveVolume = muted ? 0 : volume;
 
-  const stopSynth = useCallback(() => {
-    if (!synthRef.current) return;
-    const { ctx, master, oscillators, lfo } = synthRef.current;
-    try {
-      const now = ctx.currentTime;
-      master.gain.cancelScheduledValues(now);
-      master.gain.setValueAtTime(master.gain.value, now);
-      master.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
-      window.setTimeout(() => {
-        oscillators.forEach((o) => {
-          try { o.stop(); } catch { /* noop */ }
+  const ensurePlayer = useCallback(
+    (initialVideoId: string, autoplay: boolean) => {
+      if (playerRef.current) {
+        setEmbedError(null);
+        if (autoplay) {
+          setLoading(true);
+          playerRef.current.loadVideoById(initialVideoId);
+        } else {
+          playerRef.current.cueVideoById(initialVideoId);
+        }
+        return;
+      }
+
+      const mount = () => {
+        if (!hostRef.current || !window.YT?.Player || playerRef.current) return;
+        setLoading(autoplay);
+        setEmbedError(null);
+
+        playerRef.current = new window.YT.Player(hostRef.current, {
+          height: "1",
+          width: "1",
+          videoId: initialVideoId,
+          playerVars: {
+            autoplay: autoplay ? 1 : 0,
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
+            modestbranding: 1,
+            playsinline: 1,
+            rel: 0,
+          },
+          events: {
+            onReady: (e) => {
+              e.target.setVolume(Math.round(volumeRef.current * 100));
+              if (mutedRef.current) e.target.mute();
+              else e.target.unMute();
+              if (pendingPlayRef.current || autoplay) {
+                pendingPlayRef.current = false;
+                e.target.playVideo();
+              }
+            },
+            onStateChange: (e) => {
+              const YT = window.YT;
+              if (!YT) return;
+              if (e.data === YT.PlayerState.PLAYING) {
+                setPlaying(true);
+                setLoading(false);
+                setEmbedError(null);
+              } else if (e.data === YT.PlayerState.PAUSED) {
+                setPlaying(false);
+                setLoading(false);
+              } else if (e.data === YT.PlayerState.BUFFERING) {
+                setLoading(true);
+              } else if (e.data === YT.PlayerState.ENDED) {
+                const next = (trackIndexRef.current + 1) % playlist.length;
+                setTrackIndex(next);
+                setEmbedError(null);
+                setLoading(true);
+                playerRef.current?.loadVideoById(playlist[next].youtubeId);
+              }
+            },
+            onError: () => {
+              setLoading(false);
+              setPlaying(false);
+              setEmbedError("This track blocks embedded playback. Open on YouTube or skip.");
+            },
+          },
         });
-        try { lfo.stop(); } catch { /* noop */ }
-        ctx.close().catch(() => undefined);
-      }, 380);
-    } catch {
-      ctx.close().catch(() => undefined);
-    }
-    synthRef.current = null;
-  }, []);
+      };
 
-  const startSynth = useCallback((freqs: number[], vol: number) => {
-    stopSynth();
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
+      if (window.YT?.Player) {
+        mount();
+        return;
+      }
 
-    const ctx = new AudioCtx();
-    const master = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 420;
-    filter.Q.value = 1.6;
+      const prevCallback = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        prevCallback?.();
+        mount();
+      };
 
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    lfo.type = "sine";
-    lfo.frequency.value = 0.09;
-    lfoGain.gain.value = 160;
-    lfo.connect(lfoGain);
-    lfoGain.connect(filter.frequency);
-    lfo.start();
-
-    master.gain.setValueAtTime(0.0001, ctx.currentTime);
-    master.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.16), ctx.currentTime + 0.7);
-
-    const oscillators = freqs.map((hz, i) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = i === 0 ? "sawtooth" : i === 1 ? "triangle" : "sine";
-      osc.frequency.value = hz;
-      osc.detune.value = i === 0 ? -4 : i === 1 ? 3 : 6;
-      g.gain.value = i === 0 ? 0.38 : i === 1 ? 0.32 : 0.22;
-      osc.connect(g);
-      g.connect(filter);
-      osc.start();
-      return osc;
-    });
-
-    filter.connect(master);
-    master.connect(ctx.destination);
-    synthRef.current = { ctx, master, oscillators, lfo };
-    setMode("ambient");
-  }, [stopSynth]);
+      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        tag.async = true;
+        document.body.appendChild(tag);
+      }
+    },
+    []
+  );
 
   useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.volume = effectiveVolume;
+    const p = playerRef.current;
+    if (!p) return;
+    try {
+      p.setVolume(Math.round(effectiveVolume * 100));
+      if (muted || effectiveVolume === 0) p.mute();
+      else p.unMute();
+    } catch {
+      /* player not ready yet */
     }
-    if (synthRef.current) {
-      const { ctx, master } = synthRef.current;
-      try {
-        master.gain.setTargetAtTime(Math.max(0.0001, effectiveVolume * 0.16), ctx.currentTime, 0.08);
-      } catch { /* noop */ }
-    }
-  }, [effectiveVolume]);
+  }, [effectiveVolume, muted]);
 
-  const playTrack = useCallback(async (index: number) => {
-    const target = playlist[index];
-    const el = audioRef.current;
-    stopSynth();
-
-    if (el && target.file) {
-      el.src = target.file;
-      el.volume = effectiveVolume;
-      el.currentTime = 0;
+  useEffect(() => {
+    return () => {
       try {
-        await el.play();
-        setMode("file");
-        setPlaying(true);
-        return;
+        playerRef.current?.destroy();
       } catch {
-        // File missing or blocked — fall back smoothly to cinematic ambient synth
+        /* noop */
       }
-    }
-
-    startSynth(target.moodHz, effectiveVolume);
-    setPlaying(true);
-  }, [effectiveVolume, startSynth, stopSynth]);
+      playerRef.current = null;
+    };
+  }, []);
 
   const togglePlay = () => {
+    if (!playerRef.current) {
+      pendingPlayRef.current = true;
+      ensurePlayer(track.youtubeId, true);
+      return;
+    }
+
     if (playing) {
-      if (audioRef.current) audioRef.current.pause();
-      stopSynth();
+      playerRef.current.pauseVideo();
       setPlaying(false);
+      setLoading(false);
     } else {
-      void playTrack(trackIndex);
+      setLoading(true);
+      setEmbedError(null);
+      playerRef.current.playVideo();
     }
   };
 
   const stepTrack = (delta: number) => {
     const next = (trackIndex + delta + playlist.length) % playlist.length;
     setTrackIndex(next);
-    if (playing) {
-      void playTrack(next);
+    setEmbedError(null);
+    if (playerRef.current) {
+      setLoading(true);
+      playerRef.current.loadVideoById(playlist[next].youtubeId);
+    } else if (playing) {
+      pendingPlayRef.current = true;
+      ensurePlayer(playlist[next].youtubeId, true);
     }
   };
 
   const selectTrack = (index: number) => {
     setTrackIndex(index);
-    void playTrack(index);
+    setEmbedError(null);
+    pendingPlayRef.current = true;
+    ensurePlayer(playlist[index].youtubeId, true);
   };
-
-  useEffect(() => {
-    return () => {
-      stopSynth();
-    };
-  }, [stopSynth]);
 
   return (
     <aside className={`music-dock ${expanded ? "is-expanded" : ""} ${playing ? "is-playing" : ""}`} aria-label="Soundtrack player">
-      <audio
-        ref={audioRef}
-        preload="none"
-        onEnded={() => stepTrack(1)}
-        onTimeUpdate={(e) => {
-          // Optional 60-second preview loop if file is longer than 60s
-          if (e.currentTarget.currentTime >= 60) {
-            stepTrack(1);
-          }
+      {/* Hidden YouTube audio stream host */}
+      <div
+        style={{
+          position: "fixed",
+          width: 1,
+          height: 1,
+          left: -9999,
+          top: -9999,
+          opacity: 0,
+          pointerEvents: "none",
+          overflow: "hidden",
         }}
-      />
+        aria-hidden="true"
+      >
+        <div ref={hostRef} />
+      </div>
 
       {expanded && (
         <div className="music-drawer">
@@ -171,9 +244,13 @@ export default function MusicPlayer() {
             <div>
               <span>SOUNDTRACK // {playlist.length} TRACKS</span>
               <small>
-                {mode === "file"
-                  ? "Playing local audio clip (60s preview)"
-                  : "Cinematic ambient mode · open full track below"}
+                {embedError
+                  ? embedError
+                  : loading
+                  ? "Buffering track from YouTube…"
+                  : playing
+                  ? "Streaming via YouTube"
+                  : "Press play to stream full tracks"}
               </small>
             </div>
             <button onClick={() => setExpanded(false)} aria-label="Close playlist">×</button>
@@ -193,8 +270,8 @@ export default function MusicPlayer() {
                   target="_blank"
                   rel="noreferrer"
                   className="music-row-ext"
-                  aria-label={`Search ${item.title} on YouTube`}
-                  title="Listen on YouTube"
+                  aria-label={`Open ${item.title} on YouTube`}
+                  title="Open on YouTube"
                 >
                   ↗
                 </a>
@@ -213,6 +290,8 @@ export default function MusicPlayer() {
         >
           {playing ? (
             <span className="eq-bars" aria-hidden="true"><i /><i /><i /></span>
+          ) : loading ? (
+            <span style={{ fontSize: 10 }}>…</span>
           ) : (
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M8 5v14l11-7z" />
@@ -222,7 +301,7 @@ export default function MusicPlayer() {
 
         <button className="music-info" onClick={() => setExpanded((v) => !v)} title="Open playlist">
           <strong>{track.title}</strong>
-          <span>{track.artist}</span>
+          <span>{embedError ? "Embed blocked · tap ▴" : loading ? "Loading…" : track.artist}</span>
         </button>
 
         <div className="music-controls">
