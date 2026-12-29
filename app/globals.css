@@ -132,11 +132,12 @@ img {
 .brand-mark {
   display: inline-grid;
   place-items: center;
-  width: 34px;
+  min-width: 44px;
   height: 34px;
+  padding: 0 9px;
   border: 1px solid var(--line-strong);
   font-weight: 800;
-  letter-spacing: -.04em;
+  letter-spacing: -.02em;
 }
 
 .brand-slash {
@@ -677,11 +678,15 @@ kbd {
 
 .section-head h2,
 .contact-copy h2 {
+  display: inline-block;
   margin: 0;
   max-width: 850px;
+  padding: 4px 12px 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
   font-size: clamp(42px, 5.4vw, 78px);
-  line-height: .98;
-  letter-spacing: -.055em;
+  line-height: 1.02;
+  letter-spacing: -.05em;
 }
 
 .section-head p {
@@ -2438,13 +2443,29 @@ html[data-theme="light"] {
 
 /* INTEREST PORTRAIT */
 .interest-board {
-  grid-template-columns: 112px 1.8fr auto;
+  grid-template-columns: minmax(260px, 320px) 1fr;
+  gap: clamp(28px, 4vw, 52px);
+  padding: clamp(28px, 4vw, 44px);
   align-items: center;
 }
 
+.interest-board .text-link {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: -12px;
+}
+
+.interest-board h3 {
+  max-width: 560px;
+  font-size: clamp(28px, 3.6vw, 46px);
+  margin: 14px 0 22px;
+}
+
 .interest-portrait {
-  width: 112px;
-  height: 132px;
+  grid-row: 1 / span 2;
+  width: 100%;
+  aspect-ratio: 4 / 4.8;
+  height: auto;
   border: 1px solid var(--line-strong);
   overflow: hidden;
   background: var(--bg);
@@ -2455,6 +2476,11 @@ html[data-theme="light"] {
   height: 100%;
   object-fit: cover;
   object-position: top center;
+  transition: transform 0.5s ease;
+}
+
+.interest-portrait:hover img {
+  transform: scale(1.03);
 }
 
 /* GAMING SECTION */
@@ -3012,7 +3038,8 @@ html[data-theme="light"] {
   .quote-strip { grid-template-columns: 1fr; gap: 10px; }
   .trilogy-aftermath { grid-template-columns: 1fr; gap: 10px; }
   .interest-board { grid-template-columns: 1fr; }
-  .interest-portrait { width: 100%; max-width: 240px; height: 240px; }
+  .interest-board .text-link { grid-column: auto; margin-top: 0; }
+  .interest-portrait { grid-row: auto; width: 100%; max-width: 340px; height: auto; }
 }
 
 @media (max-width: 680px) {

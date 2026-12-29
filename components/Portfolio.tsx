@@ -227,7 +227,7 @@ export default function Portfolio() {
 
       <header className="topbar">
         <a className="brand" href="#top" aria-label="Aryan Ahad Ateeq, home">
-          <span className="brand-mark">AA</span>
+          <span className="brand-mark">AAA</span>
           <span className="brand-slash">/</span>
           <span className="brand-number">106</span>
         </a>
@@ -760,7 +760,7 @@ export default function Portfolio() {
       </main>
 
       <footer className="footer">
-        <div><span>AA / 106</span><strong>ARYAN AHAD ATEEQ</strong></div>
+        <div><span>AAA / 106</span><strong>ARYAN AHAD ATEEQ</strong></div>
         <p>Software Engineering · Full-stack · Applied ML · Agentic AI · Author</p>
         <a href="#top">Back to top ↑</a>
       </footer>
