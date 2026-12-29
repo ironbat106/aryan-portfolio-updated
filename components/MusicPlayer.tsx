@@ -59,6 +59,8 @@ export default function MusicPlayer() {
   const trackIndexRef = useRef(trackIndex);
   const volumeRef = useRef(volume);
   const mutedRef = useRef(muted);
+  const autoTriedRef = useRef(false);
+  const userStoppedRef = useRef(false);
 
   trackIndexRef.current = trackIndex;
   volumeRef.current = volume;
@@ -171,7 +173,38 @@ export default function MusicPlayer() {
   }, [effectiveVolume, muted]);
 
   useEffect(() => {
+    // Attempt autoplay on entry; if browser blocks unmuted autoplay,
+    // automatically start on the visitor's very first interaction.
+    if (!autoTriedRef.current) {
+      autoTriedRef.current = true;
+      pendingPlayRef.current = true;
+      ensurePlayer(playlist[trackIndexRef.current].youtubeId, true);
+    }
+
+    const onFirstInteract = () => {
+      if (userStoppedRef.current) return;
+      if (playerRef.current) {
+        try {
+          playerRef.current.unMute();
+          playerRef.current.setVolume(Math.round(volumeRef.current * 100));
+          playerRef.current.playVideo();
+        } catch {
+          /* noop */
+        }
+      } else {
+        pendingPlayRef.current = true;
+        ensurePlayer(playlist[trackIndexRef.current].youtubeId, true);
+      }
+      window.removeEventListener("pointerdown", onFirstInteract);
+      window.removeEventListener("keydown", onFirstInteract);
+    };
+
+    window.addEventListener("pointerdown", onFirstInteract, { once: true });
+    window.addEventListener("keydown", onFirstInteract, { once: true });
+
     return () => {
+      window.removeEventListener("pointerdown", onFirstInteract);
+      window.removeEventListener("keydown", onFirstInteract);
       try {
         playerRef.current?.destroy();
       } catch {
@@ -179,20 +212,23 @@ export default function MusicPlayer() {
       }
       playerRef.current = null;
     };
-  }, []);
+  }, [ensurePlayer]);
 
   const togglePlay = () => {
     if (!playerRef.current) {
+      userStoppedRef.current = false;
       pendingPlayRef.current = true;
       ensurePlayer(track.youtubeId, true);
       return;
     }
 
     if (playing) {
+      userStoppedRef.current = true;
       playerRef.current.pauseVideo();
       setPlaying(false);
       setLoading(false);
     } else {
+      userStoppedRef.current = false;
       setLoading(true);
       setEmbedError(null);
       playerRef.current.playVideo();
@@ -283,7 +319,7 @@ export default function MusicPlayer() {
 
       <div className="music-bar">
         <button
-          className={`music-toggle ${playing ? "on" : ""}`}
+          className={`music-toggle ${playing ? "on" : "pulse"}`}
           onClick={togglePlay}
           aria-label={playing ? "Turn music off" : "Turn music on"}
           title={playing ? "Turn music off" : "Turn music on"}
@@ -291,27 +327,28 @@ export default function MusicPlayer() {
           {playing ? (
             <span className="eq-bars" aria-hidden="true"><i /><i /><i /></span>
           ) : loading ? (
-            <span style={{ fontSize: 10 }}>…</span>
+            <span style={{ fontSize: 12 }}>…</span>
           ) : (
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M8 5v14l11-7z" />
             </svg>
           )}
         </button>
 
         <button className="music-info" onClick={() => setExpanded((v) => !v)} title="Open playlist">
+          <em className="music-kicker">{playing ? "NOW PLAYING" : loading ? "TUNING IN" : "SOUNDTRACK · TAP TO PLAY"}</em>
           <strong>{track.title}</strong>
-          <span>{embedError ? "Embed blocked · tap ▴" : loading ? "Loading…" : track.artist}</span>
+          <span>{embedError ? "Embed blocked · tap ▴" : track.artist}</span>
         </button>
 
         <div className="music-controls">
           <button onClick={() => stepTrack(-1)} aria-label="Previous song" title="Previous song">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
             </svg>
           </button>
           <button onClick={() => stepTrack(1)} aria-label="Next song" title="Next song">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="m6 18 8.5-6L6 6v12zM16 6v12h2V6h-2z" />
             </svg>
           </button>
