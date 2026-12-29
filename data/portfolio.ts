@@ -84,19 +84,57 @@ export const socials = [
 
 export const internship = {
   company: "Mercantile Bank PLC.",
-  role: "Software Engineering Intern",
+  branch: "Pragati Sarani Branch, Baridhara, Dhaka",
+  section: "General Banking Section (Front Desk)",
+  role: "Front-Desk General Banking Operations Intern",
   period: "15 October 2026 — 15 January 2027",
+  schedule: "Sun–Thu · 10:00 AM – 5:00 PM (On-site)",
+  supervisor: "Md. Rasel Ikbal — FVP & Manager Operation",
+  placementRef: "Ref. HRD/Internship/3082",
+  evaluationScore: "20 / 24 (CO1: 9/12 · CO2: 11/12)",
   location: "Dhaka, Bangladesh",
-  status: "3-Month Industry Internship",
+  status: "3-Month Industry Internship · Completed Report (Dec 24, 2026)",
   summary:
-    "Completed a three-month industry internship at Mercantile Bank PLC., translating academic software engineering principles into real-world enterprise banking workflows, collaboration, and delivery practices.",
+    "Placed at Mercantile Bank PLC.'s Pragati Sarani Branch (General Banking Section, front desk) under Md. Rasel Ikbal. Handled high-accuracy preparation, verification, registration, and next-day reconciliation workflows — translating software engineering habits like RBAC, audit traceability, and validation discipline into regulated commercial banking operations.",
   metrics: [
-    { label: "Organization", value: "Mercantile Bank PLC." },
-    { label: "Duration", value: "3 Months" },
-    { label: "Timeline", value: "Oct 2026 — Jan 2027" },
-    { label: "Focus", value: "Enterprise Software & Banking Ops" },
+    { label: "Branch & Section", value: "Pragati Sarani · General Banking" },
+    { label: "Industry Supervisor", value: "Md. Rasel Ikbal (FVP & Mgr Ops)" },
+    { label: "Schedule", value: "Sun–Thu · 10 AM – 5 PM" },
+    { label: "Supervisor Eval", value: "20 / 24 (CO1 9 · CO2 11)" },
   ],
-  note: "Detailed department, supervisor, system architecture, and report highlights will be plugged in directly once the internship report PDF is attached.",
+  taskGroups: [
+    {
+      code: "A",
+      title: "Account & Deposit Forms",
+      detail:
+        "Prepared savings, current, FDR, and DPS account forms; verified nominee details, signature specimens, and required attachments before forwarding to authorizing officers.",
+    },
+    {
+      code: "B",
+      title: "Payment Instruments & Transfers",
+      detail:
+        "Drafted cheques, deposit slips, pay orders, RTGS (real-time gross settlement), and BEFTN (Nikash-BEFTN batch network) forms with zero-mismatch precision.",
+    },
+    {
+      code: "C",
+      title: "Registers & Traceability",
+      detail:
+        "Logged incoming cheques, debit cards, and PINs in branch PC registers so every instrument and card had a complete arrival-to-handover audit trail.",
+    },
+    {
+      code: "D",
+      title: "Documents & Day-End Control",
+      detail:
+        "Scanned and routed documents to authorizing officers, balanced pay order & FDR records, verified previous-day vouchers (credits vs. debits), and assisted with cheque clearing.",
+    },
+  ],
+  highlights: [
+    "Connected CSE principles — separation of duties (maker–checker / RBAC), relational consistency, and multi-step payment confirmations — directly to real banking controls.",
+    "Scored 3/3 (Excellent) from the industry supervisor on Focus on the Task, Taking Responsibility, Collaboration & Compromise, and Valuing Team Members.",
+    "Identified manual repetition pain points and proposed digital form validation (e.g., auto-checking amount in words vs. figures) to reduce branch rework.",
+    "Operated inside a nationwide network of 153 branches, 52 sub-branches, 199 ATMs, and 188 agent banking outlets (2025 corporate profile).",
+  ],
+  note: "CS/REPT/0114/00/0005 · Placement Ref. HRD/Internship/3082 (Oct 14, 2026) · Submitted Dec 24, 2026 to Department of Computer Science, AIUB. Zero customer data or internal documents disclosed.",
   portrait: "/aryan-portrait-2.jpg",
 };
 

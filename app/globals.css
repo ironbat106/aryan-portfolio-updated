@@ -2220,14 +2220,64 @@ html[data-theme="light"] {
   line-height: 1.3;
 }
 
+.internship-tasks {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.internship-task-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.internship-task-card:hover {
+  border-color: var(--sand);
+  transform: translateY(-2px);
+}
+
+.task-code {
+  display: inline-block;
+  font: 700 9px/1 var(--mono);
+  color: var(--sand);
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+
+.internship-task-card h4 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.internship-task-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.internship-highlights {
+  margin: 0;
+}
+
 .internship-note {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 14px;
   align-items: center;
   padding: 14px 16px;
-  border: 1px dashed var(--line-strong);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line-strong));
   background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+
+@media (max-width: 680px) {
+  .internship-tasks {
+    grid-template-columns: 1fr;
+  }
 }
 
 .internship-note code {

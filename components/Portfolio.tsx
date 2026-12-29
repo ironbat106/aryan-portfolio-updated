@@ -374,8 +374,24 @@ export default function Portfolio() {
                 ))}
               </div>
 
+              <div className="internship-tasks">
+                {internship.taskGroups.map((group) => (
+                  <div key={group.code} className="internship-task-card">
+                    <span className="task-code">GROUP {group.code}</span>
+                    <h4>{group.title}</h4>
+                    <p>{group.detail}</p>
+                  </div>
+                ))}
+              </div>
+
+              <ul className="engineering-list internship-highlights">
+                {internship.highlights.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+
               <div className="internship-note">
-                <code>REPORT_SYNC</code>
+                <code>REPORT_VERIFIED</code>
                 <p>{internship.note}</p>
               </div>
             </div>
