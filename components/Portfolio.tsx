@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, FormEvent, ReactNode } from "react";
 import MusicPlayer from "@/components/MusicPlayer";
+import SpaceBackdrop from "@/components/SpaceBackdrop";
 import {
   books,
   certifications,
@@ -221,7 +222,7 @@ export default function Portfolio() {
 
   return (
     <div className="site-shell">
-      <div className="cosmic-dust" aria-hidden="true" />
+      <SpaceBackdrop />
       <a href="#main" className="skip-link">Skip to content</a>
 
       <header className="topbar">
