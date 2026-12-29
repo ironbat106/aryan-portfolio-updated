@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e5b869" stop-opacity="0.32" />
+      <stop offset="62%" stop-color="#c9ff4d" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#0a0b0d" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f3c978" />
+      <stop offset="52%" stop-color="#c9ff4d" />
+      <stop offset="100%" stop-color="#f3c978" stop-opacity="0.25" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0a0b0d" />
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#f2f0ea" stroke-opacity="0.14" />
+  <circle cx="32" cy="32" r="24" fill="url(#halo)" />
+  <ellipse cx="32" cy="32" rx="22" ry="11" fill="none" stroke="url(#ring)" stroke-width="1.6" transform="rotate(-24 32 32)" />
+  <circle cx="32" cy="32" r="14" fill="#0d0f13" stroke="#f3c978" stroke-opacity="0.55" stroke-width="1.2" />
+  <circle cx="51" cy="24" r="2.6" fill="#c9ff4d" />
+  <path d="M25.5 40 32 23.5 38.5 40M28 34.5h8" fill="none" stroke="#f2f0ea" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

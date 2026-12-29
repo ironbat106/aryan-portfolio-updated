@@ -9,6 +9,8 @@ export type Project = {
   stack: string[];
   links: { label: string; href: string }[];
   art: string;
+  isPhoto?: boolean;
+  isMobile?: boolean;
 };
 
 export type ResearchItem = {
@@ -20,26 +22,53 @@ export type ResearchItem = {
   methods: string[];
   role: string;
   image: string;
+  links?: { label: string; href: string }[];
+  highlights?: { label: string; value: string }[];
+};
+
+export type BookItem = {
+  number: string;
+  title: string;
+  subtitle: string;
+  theme: string;
+  tone: string;
+  cover: string;
+  logline: string;
+  synopsis: string[];
+  closingLine: string;
+};
+
+export type MusicTrack = {
+  id: string;
+  title: string;
+  artist: string;
+  tag: string;
+  file?: string;
+  moodHz: number[];
+  searchUrl: string;
 };
 
 export const profile = {
   name: "Aryan Ahad Ateeq",
   initials: "AAA",
-  headline: "Software engineer building full-stack systems and explainable ML workflows.",
+  headline: "Software engineer building full-stack systems, explainable ML workflows, and agentic AI products.",
   location: "Dhaka, Bangladesh",
   email: "aryanahadateeq02@gmail.com",
   phone: "+880 1969480067",
   university: "American International University-Bangladesh",
   degree: "BSc in Computer Science and Engineering",
   major: "Software Engineering",
-  graduation: "Summer 2026",
+  graduation: "Fall 2026",
 };
 
 export const navItems = [
+  { label: "Experience", href: "#experience" },
   { label: "Work", href: "#work" },
   { label: "Research", href: "#research" },
   { label: "Stack", href: "#stack" },
   { label: "Profile", href: "#profile" },
+  { label: "Gaming", href: "#gaming" },
+  { label: "Writing", href: "#writing" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -47,15 +76,102 @@ export const socials = [
   { label: "GitHub", href: "https://github.com/ironbat106", short: "GH" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/aryan-ahad-ateeq", short: "IN" },
   { label: "YouTube", href: "https://www.youtube.com/@ironbat106", short: "YT" },
+  { label: "Gaming IG", href: "https://www.instagram.com/ironbat106", short: "GG" },
   { label: "Konect.gg", href: "https://konect.gg/ironbat106", short: "KG" },
   { label: "Instagram", href: "https://www.instagram.com/aryan_ironbat106", short: "IG" },
   { label: "Facebook", href: "https://www.facebook.com/aryan.ahad.7", short: "FB" },
 ];
 
+export const internship = {
+  company: "Mercantile Bank PLC.",
+  role: "Software Engineering Intern",
+  period: "15 October 2026 — 15 January 2027",
+  location: "Dhaka, Bangladesh",
+  status: "3-Month Industry Internship",
+  summary:
+    "Completed a three-month industry internship at Mercantile Bank PLC., translating academic software engineering principles into real-world enterprise banking workflows, collaboration, and delivery practices.",
+  metrics: [
+    { label: "Organization", value: "Mercantile Bank PLC." },
+    { label: "Duration", value: "3 Months" },
+    { label: "Timeline", value: "Oct 2026 — Jan 2027" },
+    { label: "Focus", value: "Enterprise Software & Banking Ops" },
+  ],
+  note: "Detailed department, supervisor, system architecture, and report highlights will be plugged in directly once the internship report PDF is attached.",
+  portrait: "/aryan-portrait-2.jpg",
+};
+
 export const projects: Project[] = [
   {
-    id: "fixitnow",
+    id: "bridge",
     index: "01",
+    name: "Bridge",
+    type: "AI-powered CRM & sales pipeline (Team project)",
+    year: "2026",
+    summary:
+      "An AI-powered business CRM and sales pipeline platform built by Team Lobsters to unify WhatsApp, Facebook, phone, and walk-in leads with Bangla, Banglish, and English intelligence.",
+    engineering: [
+      "Built core frontend and API workflows with Next.js (App Router), TypeScript, Tailwind CSS, Zustand, TanStack Query, and Socket.IO.",
+      "Backed by Python FastAPI, Pydantic, SQLAlchemy, Alembic migrations, and PostgreSQL 18 with JWT authentication and RBAC.",
+      "Supported Chat-to-Lead extraction for Bangla/Banglish/English messages with BD phone (+880) and currency normalization.",
+      "Implemented drag-and-drop Kanban deal pipelines, AI Daily Action Plan, quotation generator, lost deal analysis, and real-time alerts.",
+    ],
+    stack: ["Next.js", "TypeScript", "FastAPI", "Python", "PostgreSQL", "Alembic", "Socket.IO", "Zustand", "TanStack Query"],
+    links: [
+      { label: "Live app", href: "https://bridge-seven-fawn.vercel.app" },
+      { label: "Repository", href: "https://github.com/MahdiHassanGo/Bridge" },
+      { label: "API docs", href: "https://bridge-s92e.onrender.com/docs" },
+    ],
+    art: "/project-art/bridge.jpg",
+    isPhoto: true,
+  },
+  {
+    id: "workline",
+    index: "02",
+    name: "Workline",
+    type: "Multi-role project management SaaS",
+    year: "2026",
+    summary:
+      "A sprint-focused project management SaaS separating Admin, Organization Owner, and Team Member areas with strict task, sprint, and project lifecycle rules.",
+    engineering: [
+      "Built with Next.js 16 (App Router), TypeScript, Tailwind CSS, shadcn/ui, TanStack Query, TanStack Form, Zod, and Zustand.",
+      "Connected to a separate Express, Prisma, PostgreSQL, and Redis backend with httpOnly cookie JWT auth and automatic token refresh.",
+      "Implemented organizations, teams, projects, sprints, tasks, subtasks, comments, URL-synced filters, and admin audit logs.",
+      "Integrated Stripe Checkout in test mode with payment history, role-specific analytics charts (Recharts), and one-click demo access.",
+    ],
+    stack: ["Next.js 16", "TypeScript", "Express", "Prisma", "PostgreSQL", "Redis", "Zod", "Stripe", "Recharts"],
+    links: [
+      { label: "Live app", href: "https://workline-frontend-beta.vercel.app" },
+      { label: "Frontend", href: "https://github.com/ironbat106/project-management-saas-frontend" },
+      { label: "Backend", href: "https://github.com/ironbat106/project-management-saas-backend" },
+    ],
+    art: "/project-art/workline.png",
+    isPhoto: true,
+  },
+  {
+    id: "stockpulse",
+    index: "03",
+    name: "StockPulse",
+    type: "React Native mobile prototype",
+    year: "2026",
+    summary:
+      "A mobile-first insider-activity explorer built with Expo and React Native for browsing fictional filings, signal strengths, and plain-language trade breakdowns.",
+    engineering: [
+      "Designed three core mobile screens: Market Pulse dashboard, Latest Trades screener, and Trade Details with 7-day activity chart.",
+      "Built real-time search by ticker/company alongside transaction type, insider role, and value filters with clear empty states.",
+      "Structured cleanly with typed mock data, theme tokens, reusable components, custom hooks, and React Navigation.",
+      "Included explicit fictional-data badges, signal strength indicators, plain-language explanations, and investment disclaimers.",
+    ],
+    stack: ["React Native", "Expo", "TypeScript", "React Navigation", "Mobile UI"],
+    links: [
+      { label: "Repository", href: "https://github.com/ironbat106/insider-activity-mobile-prototype" },
+    ],
+    art: "/project-art/stockpulse.jpg",
+    isPhoto: true,
+    isMobile: true,
+  },
+  {
+    id: "fixitnow",
+    index: "04",
     name: "FixItNow",
     type: "Full-stack service marketplace",
     year: "2026",
@@ -79,7 +195,7 @@ export const projects: Project[] = [
   },
   {
     id: "cliniccare",
-    index: "02",
+    index: "05",
     name: "ClinicCare",
     type: "ASP.NET Core management system",
     year: "2026",
@@ -99,7 +215,7 @@ export const projects: Project[] = [
   },
   {
     id: "vertitask",
-    index: "03",
+    index: "06",
     name: "VertiTask",
     type: "Payroll + workforce dashboard",
     year: "2025",
@@ -117,7 +233,7 @@ export const projects: Project[] = [
   },
   {
     id: "scarlettable",
-    index: "04",
+    index: "07",
     name: "ScarletTable",
     type: "Restaurant operations platform",
     year: "2024",
@@ -138,14 +254,24 @@ export const projects: Project[] = [
 export const research: ResearchItem[] = [
   {
     index: "R/01",
-    title: "An Explainable AI Framework for Predicting and Prioritizing Security Risks in AI-Generated Software Code",
-    status: "Ongoing thesis + conference manuscript",
+    title: "Vulnerability Detection and Risk Prioritization in AI-Generated C Code: A Task-Disjoint Multi-Generator Evaluation",
+    status: "Completed BSc Thesis · Dataset & code archived on Zenodo",
     year: "2026",
     summary:
-      "An interpretable vulnerability-prediction and risk-prioritization framework for AI-assisted code, evaluated on a reduced DiverseVul corpus of 244,231 C/C++ functions.",
-    methods: ["TF-IDF", "CodeBERT", "Multi-view ensembles", "SHAP-style evidence", "Line occlusion"],
-    role: "Model training and manuscript formatting",
-    image: "/research/xai-security-code.png",
+      "A controlled benchmark of 1,448 AI-generated C functions (666 secure/vulnerable twin pairs) across four LLMs, 196 tasks, and 15 CWEs. Shows DiverseVul-trained detectors drop from 0.822 ROC-AUC on human CVEs to 0.483 on AI twins, while a zero-shot LLM judge hits 0.844 pair accuracy and 43.3% top-1 line localization. On 17,874 LLMVul functions, fusing DiverseVul and twin-trained models lifts R@20% review recall from 0.378 to 0.474.",
+    methods: ["Task-Disjoint Folds", "CodeBERT", "UniXcoder", "Qwen2.5-Coder-14B", "Holm-Corrected Tests", "DiverseVul", "LLMVul"],
+    role: "Co-author · Benchmark engineering, evaluation & manuscript (UCH Research Group, AIUB)",
+    image: "/research/ai-c-vulnerability-thesis.jpg",
+    highlights: [
+      { label: "Benchmark", value: "1,448 functions / 666 pairs" },
+      { label: "Human Review", value: "416 funcs (κ = 0.789)" },
+      { label: "LLM Judge PA", value: "0.844 (43.3% top-1 line)" },
+      { label: "Fusion R@20%", value: "0.378 → 0.474 on LLMVul" },
+    ],
+    links: [
+      { label: "GitHub Benchmark", href: "https://github.com/rahmann-fahim/ai-generated-c-vulnerability-detection" },
+      { label: "Zenodo Archive", href: "https://doi.org/10.5281/zenodo.23245718" },
+    ],
   },
   {
     index: "R/02",
@@ -173,11 +299,11 @@ export const research: ResearchItem[] = [
 
 export const skills = {
   Languages: ["TypeScript", "JavaScript", "Python", "C#", "Java", "C++", "SQL"],
-  Frontend: ["React.js", "Next.js", "Tailwind CSS", "HTML5", "CSS3"],
-  "Backend / API": ["Node.js", "Express.js", "ASP.NET Core MVC", "REST API development"],
-  "Data / ORM": ["PostgreSQL", "MongoDB", "Microsoft SQL Server", "Prisma ORM", "Mongoose", "Entity Framework Core"],
-  "Auth / Validation": ["JWT", "Firebase Authentication", "Better Auth", "Role-based access control", "Zod"],
-  "Tools / ML": ["Git", "GitHub", "Postman", "Vercel", "Stripe", "scikit-learn", "XGBoost", "SHAP", "CodeBERT"],
+  Frontend: ["React.js", "Next.js", "React Native", "Expo", "Tailwind CSS", "HTML5", "CSS3"],
+  "Backend / API": ["Node.js", "Express.js", "FastAPI", "ASP.NET Core MVC", "REST APIs", "Socket.IO"],
+  "Data / ORM": ["PostgreSQL", "MongoDB", "Microsoft SQL Server", "Redis", "Prisma ORM", "SQLAlchemy", "Alembic", "EF Core"],
+  "Auth / Validation": ["JWT", "Firebase Auth", "Better Auth", "Role-based access control", "Zod", "Pydantic"],
+  "Tools / AI / ML": ["Agentic AI", "LLM Workflows", "Git", "GitHub", "Postman", "Vercel", "Stripe", "XGBoost", "SHAP", "CodeBERT"],
 };
 
 export const certifications = [
@@ -216,7 +342,7 @@ export const education = [
     period: "2022 — 2026",
     title: "BSc in Computer Science and Engineering",
     place: "American International University-Bangladesh",
-    note: "Major: Software Engineering · Graduation: Summer 2026",
+    note: "Major: Software Engineering · Graduation: Fall 2026",
   },
   {
     period: "2020",
@@ -241,10 +367,275 @@ export const extraProjects = [
 
 export const interests = [
   "Video editing · DaVinci Resolve",
-  "Gaming",
-  "Novel writing · Author",
+  "Gaming · @ironbat106",
+  "Novel writing · The Quintessence Trilogy",
   "Formula 1",
   "Football",
   "Cricket",
   "Valorant · AIUB Esports Club",
+];
+
+export const gamingChannels = [
+  {
+    id: "youtube",
+    platform: "YouTube",
+    handle: "@ironbat106",
+    title: "IronBat",
+    stats: "201 videos · Gameplay, highlights & montages",
+    tagline: "A Bangladeshi gamer with a low-end PC who uploads gameplay, highlights, and Valorant montages.",
+    url: "https://www.youtube.com/@ironbat106",
+    image: "/gaming/youtube-ironbat.jpg",
+    cta: "Visit YouTube Channel",
+  },
+  {
+    id: "instagram",
+    platform: "Instagram",
+    handle: "@ironbat106",
+    title: "IronBat Gaming",
+    stats: "55 posts · Clips, reels & game takes",
+    tagline: "Hesitation is Defeat. Low-end PC gamer sharing clips, horror nights, FPS plays, and gaming awards vote cards.",
+    url: "https://www.instagram.com/ironbat106",
+    image: "/gaming/instagram-ironbat.jpg",
+    cta: "Follow @ironbat106",
+  },
+];
+
+export const trilogyMeta = {
+  title: "The Quintessence Trilogy",
+  genre: "A Political Science Fantasy War Trilogy",
+  epigraph: "Humanity does not deserve saving. It chooses to be saved.",
+  subEpigraph: "You cannot save the world. But you can choose who you are when it burns.",
+  quote: "Being human is heavy. We carry it anyway.",
+  coreTheme:
+    "The trilogy is about ego vs responsibility. Mars' leaders acted from ego. Legion leaders act from ego. Annie and Rhys clash because of ego. Even mercy can be ego if it refuses consequence. In the end, Rhys lets go of ego — and that's why Death finds him calm.",
+  aftermath:
+    "After the story ends, the world still has Draugrs. Radiation still exists. Quintessence still exists. Power is still dangerous. Humanity still has responsibility. People turn miracles into inevitabilities — but it wasn't fate. It was burden carried by flawed people.",
+  portrait: "/aryan-portrait-3.jpg",
+};
+
+export const books: BookItem[] = [
+  {
+    number: "Book I",
+    title: "Fall from Mars",
+    subtitle: "Truth vs Illusion",
+    theme: "Humanity falls from illusion.",
+    tone: "Discovery / Disillusionment",
+    cover: "/books/fall-from-mars.jpg",
+    logline: "Humanity survived the end of the world. They just never told the truth about it.",
+    synopsis: [
+      "A hundred years after Earth's destruction, life on Mars is stable, controlled, and built on a history no one questions. Rhys Aravan has always believed in something better — until a public execution and a forbidden message spark a single question: what really happened to Earth?",
+      "Far beyond Mars, Annie Veyra lives inside the ruins of a world that was supposed to be gone. Behind towering walls, humanity fights creatures that should not exist, in a place where every answer only leads to something worse.",
+    ],
+    closingLine: "On Mars, questions are dangerous. On Earth, survival is not enough. And somewhere between silence and ruin, the truth waits.",
+  },
+  {
+    number: "Book II",
+    title: "Ashes of Earth",
+    subtitle: "Morality vs Survival",
+    theme: "Humanity burns in consequence.",
+    tone: "Loss / Fracture",
+    cover: "/books/ashes-of-earth.jpg",
+    logline: "Earth was never meant to be saved.",
+    synopsis: [
+      "The Draugrs roam freely now — myths reborn as weapons under unseen powers. Rhys still believes mercy is strength. Annie believes mercy is what gets people killed. When a spared Legion Leader slaughters one of their own, the Monster Subjugation Squad fractures from within.",
+      "Governments tampered with bloodlines. Radiation awakened what should have slept. And something ancient is watching every choice they make.",
+    ],
+    closingLine: "If saving the world requires becoming something monstrous… who will refuse?",
+  },
+  {
+    number: "Book III",
+    title: "Weight of Heaven",
+    subtitle: "Meaning vs Extinction",
+    theme: "Humanity confronts transcendence.",
+    tone: "Acceptance / Sacrifice",
+    cover: "/books/weight-of-heaven.jpg",
+    logline: "The final war begins not with fury — but with understanding.",
+    synopsis: [
+      "Cities fall. Ideologies crumble. The last defenders of Earth fight not for victory, but for meaning. Rhys has lost everything — his sister, his certainty, his belief that he could change the world. What remains is choice.",
+      "When the truth of Quintessence is finally revealed and the cost of survival demands absolute sacrifice, Rhys must decide whether hope is naïve — or necessary.",
+    ],
+    closingLine: "As Death itself waits at the edge of the battlefield, calm and patient, one truth becomes undeniable: Humanity does not deserve salvation. It must choose it.",
+  },
+];
+
+export const quotes = [
+  { text: "Perfection is always a work in progress." },
+  { text: "Allah does not burden a soul beyond that it can bear.", author: "Quran 2:286" },
+  { text: "Hesitation is defeat." },
+  { text: "The closer that you get to reaching your true potential, the more violently your psyche fights to drag you back to the life that you were meant to outgrow.", author: "jettfranzen (Instagram)" },
+  { text: "Faking bravery when you're terrified is bravery." },
+  { text: 'When the world asks if you\'d lose, tell them "Nah, I\'d win".' },
+  { text: "You either quit or keep going, both hurt." },
+  { text: "Humanity is the greatest religion." },
+  { text: "I dream of things everyday knowing the success rate for authors is less than 1%." },
+  { text: "The path of Allah is the path of love." },
+  { text: "When the world pushes you to your knees, you're in the perfect position to pray.", author: "Rumi" },
+  { text: "If you know yourself, then you'll not be harmed by what is said about you.", author: "Sufyan al-Thawri" },
+  { text: "I have dedicated my life to the way of Allah, Most High.", author: "Khalid ibn al-Walid" },
+  { text: "Patience is the key of content.", author: "Sultan Mehmed II" },
+  { text: "No one can defeat a nation whose youth is awakened.", author: "Salahuddin Ayyubi" },
+  { text: "Go out and EMBARRASS yourself, if you want to succeed." },
+];
+
+export const extraPortraits = {
+  main: "/aryan-portrait-main.jpg",
+  internship: "/aryan-portrait-2.jpg",
+  writing: "/aryan-portrait-3.jpg",
+  profile: "/aryan-portrait-4.jpg",
+};
+
+export const playlist: MusicTrack[] = [
+  {
+    id: "winner-takes-it-all",
+    title: "The Winner Takes It All",
+    artist: "ABBA",
+    tag: "Classic Pop",
+    file: "/music/01-winner-takes-it-all.mp3",
+    moodHz: [146.83, 220, 293.66],
+    searchUrl: "https://www.youtube.com/results?search_query=ABBA+The+Winner+Takes+It+All",
+  },
+  {
+    id: "do-i-wanna-know",
+    title: "Do I Wanna Know?",
+    artist: "Arctic Monkeys",
+    tag: "Alt Rock",
+    file: "/music/02-do-i-wanna-know.mp3",
+    moodHz: [98, 146.83, 233.08],
+    searchUrl: "https://www.youtube.com/results?search_query=Arctic+Monkeys+Do+I+Wanna+Know",
+  },
+  {
+    id: "fearless",
+    title: "FEARLESS",
+    artist: "LE SSERAFIM",
+    tag: "K-Pop",
+    file: "/music/03-fearless.mp3",
+    moodHz: [130.81, 196, 261.63],
+    searchUrl: "https://www.youtube.com/results?search_query=Le+Sserafim+Fearless",
+  },
+  {
+    id: "lotr-theme",
+    title: "The Lord of the Rings Theme",
+    artist: "Howard Shore",
+    tag: "Epic OST",
+    file: "/music/04-lotr-theme.mp3",
+    moodHz: [110, 164.81, 220],
+    searchUrl: "https://www.youtube.com/results?search_query=Lord+of+the+Rings+theme",
+  },
+  {
+    id: "dune-golden-path",
+    title: "The Golden Path / War Chant",
+    artist: "Hans Zimmer (feat. Timothée Chalamet)",
+    tag: "Dune: Part Three OST",
+    file: "/music/05-dune-golden-path.mp3",
+    moodHz: [73.42, 110, 146.83],
+    searchUrl: "https://www.youtube.com/results?search_query=Hans+Zimmer+The+Golden+Path+War+Chant+Dune",
+  },
+  {
+    id: "immigrant-song",
+    title: "Immigrant Song (Remaster)",
+    artist: "Led Zeppelin",
+    tag: "Classic Rock",
+    file: "/music/06-immigrant-song.mp3",
+    moodHz: [92.5, 138.59, 185],
+    searchUrl: "https://www.youtube.com/results?search_query=Led+Zeppelin+Immigrant+Song+Remaster",
+  },
+  {
+    id: "drama",
+    title: "Drama",
+    artist: "aespa",
+    tag: "K-Pop",
+    file: "/music/07-drama.mp3",
+    moodHz: [123.47, 185, 246.94],
+    searchUrl: "https://www.youtube.com/results?search_query=aespa+Drama",
+  },
+  {
+    id: "sign-of-the-times",
+    title: "Sign of the Times",
+    artist: "Harry Styles",
+    tag: "Pop Rock",
+    file: "/music/08-sign-of-the-times.mp3",
+    moodHz: [116.54, 174.61, 233.08],
+    searchUrl: "https://www.youtube.com/results?search_query=Harry+Styles+Sign+of+the+Times",
+  },
+  {
+    id: "let-down-orchestral",
+    title: "Let Down (Orchestral Version)",
+    artist: "Alessandro Veloz",
+    tag: "Orchestral",
+    file: "/music/09-let-down-orchestral.mp3",
+    moodHz: [164.81, 246.94, 329.63],
+    searchUrl: "https://www.youtube.com/results?search_query=Alessandro+Veloz+Let+Down+Orchestral",
+  },
+  {
+    id: "dj-hampster-mashup",
+    title: "Wannabe x Macarena x Bring Em Out",
+    artist: "DJ Hampster Dance Mashup",
+    tag: "Mashup",
+    file: "/music/10-wannabe-macarena-mashup.mp3",
+    moodHz: [138.59, 207.65, 277.18],
+    searchUrl: "https://www.youtube.com/results?search_query=Wannabe+Macarena+Bring+Em+Out+DJ+Hampster+Dance+Mashup",
+  },
+  {
+    id: "bhaag-milkha-bhaag",
+    title: "Bhaag Milkha Bhaag (Rock Version)",
+    artist: "Shankar–Ehsaan–Loy",
+    tag: "Rock Anthem",
+    file: "/music/11-bhaag-milkha-bhaag.mp3",
+    moodHz: [110, 164.81, 246.94],
+    searchUrl: "https://www.youtube.com/results?search_query=Bhaag+Milkha+Bhaag+Rock+Version",
+  },
+  {
+    id: "love-me-not",
+    title: "Love Me Not",
+    artist: "Ravyn Lenae",
+    tag: "R&B / Soul",
+    file: "/music/12-love-me-not.mp3",
+    moodHz: [155.56, 233.08, 311.13],
+    searchUrl: "https://www.youtube.com/results?search_query=Ravyn+Lenae+Love+Me+Not",
+  },
+  {
+    id: "arctic-monkeys-505",
+    title: "505",
+    artist: "Arctic Monkeys",
+    tag: "Indie Rock",
+    file: "/music/13-505.mp3",
+    moodHz: [110, 130.81, 164.81],
+    searchUrl: "https://www.youtube.com/results?search_query=Arctic+Monkeys+505",
+  },
+  {
+    id: "legend-of-the-eagle-bearer",
+    title: "Legend of the Eagle Bearer (Main Theme)",
+    artist: "The Flight · Assassin's Creed",
+    tag: "Game OST",
+    file: "/music/14-eagle-bearer.mp3",
+    moodHz: [82.41, 123.47, 164.81],
+    searchUrl: "https://www.youtube.com/results?search_query=The+Flight+Legend+of+the+Eagle+Bearer+Main+Theme",
+  },
+  {
+    id: "ela-ke-leitada",
+    title: "Ela ké Leitada",
+    artist: "Prod.Nifour, Mc Gw, Cacau Chuu, Storys Funk",
+    tag: "Phonk / Funk",
+    file: "/music/15-ela-ke-leitada.mp3",
+    moodHz: [65.41, 98, 130.81],
+    searchUrl: "https://www.youtube.com/results?search_query=Prod.Nifour+Mc+Gw+Cacau+Chuu+Storys+Funk+Ela+ke+Leitada",
+  },
+  {
+    id: "the-night-we-met",
+    title: "The Night We Met",
+    artist: "Lord Huron",
+    tag: "Indie Folk",
+    file: "/music/16-the-night-we-met.mp3",
+    moodHz: [130.81, 164.81, 196],
+    searchUrl: "https://www.youtube.com/results?search_query=Lord+Huron+The+Night+We+Met",
+  },
+  {
+    id: "twice-enemy",
+    title: "Enemy",
+    artist: "TWICE",
+    tag: "K-Pop",
+    file: "/music/17-twice-enemy.mp3",
+    moodHz: [123.47, 164.81, 246.94],
+    searchUrl: "https://www.youtube.com/results?search_query=TWICE+Enemy",
+  },
 ];

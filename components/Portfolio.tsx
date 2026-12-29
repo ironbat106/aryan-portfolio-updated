@@ -2,17 +2,25 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, FormEvent, ReactNode } from "react";
+import MusicPlayer from "@/components/MusicPlayer";
 import {
+  books,
   certifications,
   education,
+  extraPortraits,
   extraProjects,
+  gamingChannels,
   interests,
+  internship,
   navItems,
   profile,
   projects,
+  quotes,
   research,
   skills,
   socials,
+  trilogyMeta,
+  type BookItem,
   type ResearchItem,
 } from "@/data/portfolio";
 
@@ -95,6 +103,19 @@ function SectionHeader({
   );
 }
 
+function QuoteStrip({ index, label }: { index: number; label: string }) {
+  const quote = quotes[index % quotes.length];
+  return (
+    <div className="quote-strip section-frame reveal">
+      <span className="quote-tag">{label}</span>
+      <blockquote>
+        <p>“{quote.text}”</p>
+        {quote.author && <cite>— {quote.author}</cite>}
+      </blockquote>
+    </div>
+  );
+}
+
 export default function Portfolio() {
   const [activeProject, setActiveProject] = useState(0);
   const [skillGroup, setSkillGroup] = useState(Object.keys(skills)[0]);
@@ -103,6 +124,8 @@ export default function Portfolio() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [selectedResearch, setSelectedResearch] = useState<ResearchItem | null>(null);
+  const [selectedBook, setSelectedBook] = useState<BookItem | null>(null);
+  const [quoteIdx, setQuoteIdx] = useState(0);
   const [copied, setCopied] = useState(false);
   const [github, setGithub] = useState<GithubStats>({ ok: false });
   const [form, setForm] = useState({ name: "", email: "", message: "" });
@@ -121,6 +144,7 @@ export default function Portfolio() {
       if (event.key === "Escape") {
         setPaletteOpen(false);
         setSelectedResearch(null);
+        setSelectedBook(null);
         setMobileOpen(false);
       }
     };
@@ -133,10 +157,14 @@ export default function Portfolio() {
           if (entry.isIntersecting) entry.target.classList.add("is-visible");
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     );
 
     document.querySelectorAll(".reveal").forEach((node) => observer.observe(node));
+
+    const quoteTimer = window.setInterval(() => {
+      setQuoteIdx((current) => (current + 1) % quotes.length);
+    }, 6500);
 
     fetch("/api/github")
       .then((res) => res.json())
@@ -145,6 +173,7 @@ export default function Portfolio() {
 
     return () => {
       window.removeEventListener("keydown", onKey);
+      window.clearInterval(quoteTimer);
       observer.disconnect();
     };
   }, []);
@@ -169,10 +198,6 @@ export default function Portfolio() {
       document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
       return;
     }
-    if (href.startsWith("/")) {
-      window.open(href, "_blank", "noopener,noreferrer");
-      return;
-    }
     window.open(href, "_blank", "noopener,noreferrer");
   };
 
@@ -192,9 +217,11 @@ export default function Portfolio() {
   };
 
   const selectedProject = projects[activeProject];
+  const activeQuote = quotes[quoteIdx];
 
   return (
     <div className="site-shell">
+      <div className="cosmic-dust" aria-hidden="true" />
       <a href="#main" className="skip-link">Skip to content</a>
 
       <header className="topbar">
@@ -237,12 +264,17 @@ export default function Portfolio() {
       )}
 
       <main id="main">
+        {/* HERO */}
         <section className="hero section-frame" id="top">
           <div className="hero-grid-bg" aria-hidden="true" />
+          <div className="dune-horizon" aria-hidden="true" />
+          <div className="orbital-ring ring-one" aria-hidden="true" />
+          <div className="orbital-ring ring-two" aria-hidden="true" />
+
           <div className="hero-copy reveal is-visible">
             <div className="hero-kicker">
               <span className="signal-dot" />
-              <span>Software Engineering / Full-stack / Applied ML</span>
+              <span>Software Engineering / Full-stack / Applied ML / Agentic AI</span>
             </div>
             <h1>
               I build software with
@@ -261,7 +293,7 @@ export default function Portfolio() {
             </div>
             <div className="hero-meta">
               <div><span>Base</span><strong>{profile.location}</strong></div>
-              <div><span>Focus</span><strong>Software Engineering</strong></div>
+              <div><span>Focus</span><strong>Software Engineering & AI</strong></div>
               <div><span>Graduation</span><strong>{profile.graduation}</strong></div>
             </div>
           </div>
@@ -272,7 +304,7 @@ export default function Portfolio() {
               <div className="portrait-cross cross-b" />
               <div className="portrait-radar" aria-hidden="true" />
               <div className="portrait-label portrait-label-top">ARYAN / 2026</div>
-              <img src="/aryan-portrait.png" alt="Aryan Ahad Ateeq" className="portrait" />
+              <img src={extraPortraits.main} alt="Aryan Ahad Ateeq" className="portrait portrait-photo" />
               <div className="portrait-caption">
                 <span>Computer Science & Engineering</span>
                 <strong>AIUB · Dhaka</strong>
@@ -294,20 +326,74 @@ export default function Portfolio() {
             </div>
           </div>
 
-          <div className="scroll-code" aria-hidden="true">SCROLL / 01 — 05</div>
+          <div className="scroll-code" aria-hidden="true">SCROLL / 01 — 08</div>
         </section>
 
+        {/* MARQUEE */}
         <div className="ticker" aria-label="Core technologies">
           <div className="ticker-track">
-            {["NEXT.JS", "TYPESCRIPT", "POSTGRESQL", "PRISMA", "NODE.JS", "ASP.NET CORE", "REACT", "XGBOOST", "SHAP", "CODEBERT", "REST APIs", "NEXT.JS", "TYPESCRIPT", "POSTGRESQL", "PRISMA", "NODE.JS", "ASP.NET CORE", "REACT", "XGBOOST", "SHAP", "CODEBERT", "REST APIs"].map((item, i) => (
-              <span key={`${item}-${i}`}>{item}<i>+</i></span>
+            {[
+              "NEXT.JS", "TYPESCRIPT", "AGENTIC AI", "FASTAPI", "POSTGRESQL", "PRISMA", "NODE.JS", "REACT NATIVE",
+              "ASP.NET CORE", "XGBOOST", "CODEBERT", "REDIS", "REST APIs",
+              "NEXT.JS", "TYPESCRIPT", "AGENTIC AI", "FASTAPI", "POSTGRESQL", "PRISMA", "NODE.JS", "REACT NATIVE",
+              "ASP.NET CORE", "XGBOOST", "CODEBERT", "REDIS", "REST APIs",
+            ].map((item, i) => (
+              <span key={`${item}-${i}`}>{item}<i>◆</i></span>
             ))}
           </div>
         </div>
 
-        <section id="work" className="content-section section-frame">
+        {/* 01 / INTERNSHIP (Mercantile Bank PLC.) */}
+        <section id="experience" className="content-section section-frame internship-section">
           <SectionHeader
             index="01"
+            title="Industry internship"
+            intro="Stepping from university labs into real-world enterprise banking operations at Mercantile Bank PLC."
+          />
+
+          <div className="internship-grid reveal">
+            <div className="internship-card">
+              <div className="internship-head">
+                <div>
+                  <span className="eyebrow">{internship.status}</span>
+                  <h3>{internship.company}</h3>
+                  <p className="internship-role">{internship.role} · {internship.location}</p>
+                </div>
+                <span className="internship-period">{internship.period}</span>
+              </div>
+
+              <p className="internship-summary">{internship.summary}</p>
+
+              <div className="internship-metrics">
+                {internship.metrics.map((m) => (
+                  <div key={m.label}>
+                    <span>{m.label}</span>
+                    <strong>{m.value}</strong>
+                  </div>
+                ))}
+              </div>
+
+              <div className="internship-note">
+                <code>REPORT_SYNC</code>
+                <p>{internship.note}</p>
+              </div>
+            </div>
+
+            <div className="internship-photo-card">
+              <div className="photo-frame">
+                <img src={internship.portrait} alt="Aryan Ahad Ateeq" />
+                <div className="photo-frame-tag">MERCANTILE BANK PLC. · 2026–2027</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <QuoteStrip index={0} label="PRINCIPLE / I" />
+
+        {/* 02 / SELECTED ENGINEERING WORK */}
+        <section id="work" className="content-section section-frame">
+          <SectionHeader
+            index="02"
             title="Selected engineering work"
             intro="Not a gallery of screenshots. Each project is presented as a system: the problem boundary, the engineering choices, and the implementation surface."
           />
@@ -333,12 +419,22 @@ export default function Portfolio() {
             </div>
 
             <article className="project-detail" key={selectedProject.id}>
-              <div className="project-art-shell">
+              <div className={`project-art-shell ${selectedProject.isMobile ? "is-mobile" : ""}`}>
                 <div className="project-art-topline">
                   <span>PROJECT_NODE / {selectedProject.index}</span>
                   <span>{selectedProject.id}.system</span>
                 </div>
-                <img src={selectedProject.art} alt={`${selectedProject.name} system illustration`} className="project-art" />
+                {selectedProject.isMobile ? (
+                  <div className="mobile-device-frame">
+                    <img src={selectedProject.art} alt={`${selectedProject.name} mobile interface`} />
+                  </div>
+                ) : (
+                  <img
+                    src={selectedProject.art}
+                    alt={`${selectedProject.name} preview`}
+                    className={`project-art ${selectedProject.isPhoto ? "project-art-photo" : ""}`}
+                  />
+                )}
               </div>
 
               <div className="project-copy">
@@ -375,11 +471,14 @@ export default function Portfolio() {
           </div>
         </section>
 
+        <QuoteStrip index={1} label="REFLECTION" />
+
+        {/* 03 / RESEARCH */}
         <section id="research" className="content-section section-frame research-section">
           <SectionHeader
-            index="02"
+            index="03"
             title="Research as engineering"
-            intro="My current work sits where software quality, security, machine learning, and explainability meet. The papers below are shown from the actual manuscript first pages."
+            intro="My work sits where software quality, security, machine learning, and explainability meet — led by my completed BSc thesis on AI-generated C code vulnerability detection."
           />
 
           <div className="research-grid">
@@ -404,9 +503,12 @@ export default function Portfolio() {
           </div>
         </section>
 
+        <QuoteStrip index={3} label="MINDSET" />
+
+        {/* 04 / STACK */}
         <section id="stack" className="content-section section-frame stack-section">
           <SectionHeader
-            index="03"
+            index="04"
             title="Working stack"
             intro="Grouped by how I use the tools, not by logo collection. Select a layer to inspect the technologies I work with."
           />
@@ -443,9 +545,10 @@ export default function Portfolio() {
           </div>
         </section>
 
+        {/* 05 / PROFILE */}
         <section id="profile" className="content-section section-frame profile-section">
           <SectionHeader
-            index="04"
+            index="05"
             title="Profile / trajectory"
             intro="Computer science education, structured full-stack training, research practice, and the things I spend time on outside the editor."
           />
@@ -486,22 +589,138 @@ export default function Portfolio() {
           </div>
 
           <div className="interest-board reveal">
+            <div className="interest-portrait">
+              <img src={extraPortraits.profile} alt="Aryan Ahad Ateeq portrait" />
+            </div>
             <div>
               <span className="column-label">OFF-HOURS SIGNALS</span>
               <h3>Not everything belongs in a tech stack.</h3>
+              <div className="interest-cloud">
+                {interests.map((interest) => <span key={interest}>{interest}</span>)}
+              </div>
             </div>
-            <div className="interest-cloud">
-              {interests.map((interest) => <span key={interest}>{interest}</span>)}
-            </div>
-            <a href="https://www.youtube.com/@ironbat106" target="_blank" rel="noreferrer" className="text-link">
-              Video work on YouTube <Icon name="arrow" size={16} />
+            <a href="#gaming" className="text-link">
+              Explore passions below <Icon name="arrow" size={16} />
             </a>
           </div>
         </section>
 
+        {/* 06 / GAMING */}
+        <section id="gaming" className="content-section section-frame gaming-section">
+          <SectionHeader
+            index="06"
+            title="Gaming content"
+            intro="Outside engineering, I run IronBat — gameplay, highlights, edited Valorant montages, and honest low-end PC gaming moments."
+          />
+
+          <div className="gaming-grid">
+            {gamingChannels.map((channel) => (
+              <a
+                key={channel.id}
+                href={channel.url}
+                target="_blank"
+                rel="noreferrer"
+                className="gaming-card reveal"
+              >
+                <div className="gaming-media">
+                  <img src={channel.image} alt={`${channel.platform} profile ${channel.handle}`} />
+                  <span className="gaming-badge">{channel.platform} · {channel.handle}</span>
+                </div>
+                <div className="gaming-copy">
+                  <span className="eyebrow">{channel.stats}</span>
+                  <h3>{channel.title}</h3>
+                  <p>{channel.tagline}</p>
+                  <span className="inspect-link">{channel.cta} <Icon name="external" size={14} /></span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <QuoteStrip index={2} label="BATTLE CRY" />
+
+        {/* 07 / WRITING — THE QUINTESSENCE TRILOGY */}
+        <section id="writing" className="content-section section-frame writing-section">
+          <SectionHeader
+            index="07"
+            title="Writing & fiction"
+            intro={`${trilogyMeta.title} — ${trilogyMeta.genre}. A story about ego vs responsibility, written one chapter at a time.`}
+          />
+
+          <div className="trilogy-banner reveal">
+            <div className="trilogy-banner-copy">
+              <span className="eyebrow">{trilogyMeta.genre}</span>
+              <h3>{trilogyMeta.title}</h3>
+              <p className="trilogy-epigraph">“{trilogyMeta.epigraph}”</p>
+              <p className="trilogy-sub">{trilogyMeta.subEpigraph}</p>
+              <p className="trilogy-body">{trilogyMeta.coreTheme}</p>
+              <p className="trilogy-quote"><em>{trilogyMeta.quote}</em></p>
+            </div>
+            <div className="trilogy-author-frame">
+              <img src={trilogyMeta.portrait} alt="Aryan Ahad Ateeq — Author portrait" />
+              <span>AUTHOR · ARYAN AHAD ATEEQ</span>
+            </div>
+          </div>
+
+          <div className="books-grid">
+            {books.map((book) => (
+              <button
+                key={book.title}
+                className="book-card reveal"
+                onClick={() => setSelectedBook(book)}
+              >
+                <div className="book-cover-wrap">
+                  <img src={book.cover} alt={`${book.title} cover`} />
+                </div>
+                <div className="book-copy">
+                  <div className="paper-meta">
+                    <span>{book.number}</span>
+                    <span>{book.tone}</span>
+                  </div>
+                  <h3>{book.title}</h3>
+                  <span className="book-subtitle">{book.subtitle}</span>
+                  <p>{book.logline}</p>
+                  <span className="inspect-link">Read synopsis <Icon name="arrow" size={14} /></span>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div className="trilogy-aftermath reveal">
+            <span className="column-label">AFTER THE STORY ENDS</span>
+            <p>{trilogyMeta.aftermath}</p>
+          </div>
+        </section>
+
+        {/* ROTATING QUOTES ARCHIVE */}
+        <section className="quotes-vault section-frame reveal" aria-label="Favorite quotes">
+          <div className="quotes-vault-head">
+            <span className="eyebrow">PERSONAL ARCHIVE // {String(quoteIdx + 1).padStart(2, "0")} OF {quotes.length}</span>
+            <div className="quotes-vault-nav">
+              <button onClick={() => setQuoteIdx((c) => (c - 1 + quotes.length) % quotes.length)} aria-label="Previous quote">←</button>
+              <button onClick={() => setQuoteIdx((c) => (c + 1) % quotes.length)} aria-label="Next quote">→</button>
+            </div>
+          </div>
+          <blockquote key={quoteIdx} className="vault-quote">
+            <p>“{activeQuote.text}”</p>
+            {activeQuote.author && <cite>— {activeQuote.author}</cite>}
+          </blockquote>
+          <div className="quotes-chips">
+            {quotes.map((q, i) => (
+              <button
+                key={q.text}
+                className={i === quoteIdx ? "active" : ""}
+                onClick={() => setQuoteIdx(i)}
+                aria-label={`Show quote ${i + 1}`}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* 08 / CONTACT */}
         <section id="contact" className="contact-section section-frame">
           <div className="contact-copy reveal">
-            <span className="eyebrow">05 / CONTACT</span>
+            <span className="eyebrow">08 / CONTACT</span>
             <h2>Have a useful problem?</h2>
             <p>
               Send the context, the constraint, and what success should look like. I&apos;ll take it from there.
@@ -541,9 +760,11 @@ export default function Portfolio() {
 
       <footer className="footer">
         <div><span>AA / 106</span><strong>ARYAN AHAD ATEEQ</strong></div>
-        <p>Software Engineering · Full-stack Development · Applied Machine Learning</p>
+        <p>Software Engineering · Full-stack · Applied ML · Agentic AI · Author</p>
         <a href="#top">Back to top ↑</a>
       </footer>
+
+      <MusicPlayer />
 
       {paletteOpen && (
         <div className="overlay" role="presentation" onMouseDown={() => setPaletteOpen(false)}>
@@ -573,9 +794,42 @@ export default function Portfolio() {
               <span className="eyebrow">{selectedResearch.index} / {selectedResearch.year}</span>
               <h2>{selectedResearch.title}</h2>
               <p>{selectedResearch.summary}</p>
+              {selectedResearch.highlights && (
+                <div className="modal-highlights">
+                  {selectedResearch.highlights.map((h) => (
+                    <div key={h.label}><span>{h.label}</span><strong>{h.value}</strong></div>
+                  ))}
+                </div>
+              )}
               <div className="modal-detail"><span>Status</span><strong>{selectedResearch.status}</strong></div>
               <div className="modal-detail"><span>My role</span><strong>{selectedResearch.role}</strong></div>
               <div className="paper-methods">{selectedResearch.methods.map((method) => <span key={method}>{method}</span>)}</div>
+              {selectedResearch.links && (
+                <div className="link-row">
+                  {selectedResearch.links.map((link) => (
+                    <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
+                      {link.label} <Icon name="external" size={14} />
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {selectedBook && (
+        <div className="overlay research-overlay" role="presentation" onMouseDown={() => setSelectedBook(null)}>
+          <div className="research-modal book-modal" role="dialog" aria-modal="true" aria-label={selectedBook.title} onMouseDown={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={() => setSelectedBook(null)} aria-label="Close book synopsis"><Icon name="close" /></button>
+            <div className="modal-paper book-modal-cover"><img src={selectedBook.cover} alt={`${selectedBook.title} cover`} /></div>
+            <div className="modal-copy">
+              <span className="eyebrow">{selectedBook.number} · {selectedBook.tone}</span>
+              <h2>{selectedBook.title}</h2>
+              <p className="book-modal-sub">{selectedBook.subtitle} — {selectedBook.theme}</p>
+              <p className="book-modal-logline"><em>“{selectedBook.logline}”</em></p>
+              {selectedBook.synopsis.map((para) => <p key={para}>{para}</p>)}
+              <p className="book-modal-close"><strong>{selectedBook.closingLine}</strong></p>
             </div>
           </div>
         </div>
