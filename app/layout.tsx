@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aryan-portfolio-updated.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aryanahadateeq.me";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
